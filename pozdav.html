@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Светлана Федоровна: 55</title>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Framer Motion -->
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;800&family=Playfair+Display:ital,wght@1,700&display=swap');
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #131b2e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        .font-serif {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* --- PREMIUM GOLD GRADIENT (BRONZE LEANING) --- */
+        .text-gold-metallic {
+            background: linear-gradient(
+                to bottom right,
+                #BF953F 0%,
+                #FCF6BA 25%,
+                #B38728 50%,
+                #FBF5B7 75%,
+                #AA771C 100%
+            );
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.3));
+        }
+
+        .bg-gold-metallic {
+            background: linear-gradient(
+                to bottom right,
+                #BF953F 0%,
+                #FCF6BA 25%,
+                #B38728 50%,
+                #FBF5B7 75%,
+                #AA771C 100%
+            );
+        }
+
+        /* Fallback */
+        @supports not (background-clip: text) {
+            .text-gold-metallic {
+                color: #B38728;
+                background: none;
+            }
+        }
+
+        .border-gold {
+            border-color: #B38728;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f1525;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #85631c; 
+            border-radius: 4px;
+        }
+
+        /* Animations */
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .stars {
+            background-image: radial-gradient(white 1px, transparent 1px);
+            background-size: 50px 50px;
+            opacity: 0.1;
+        }
+        
+        #error-message {
+            display: none;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <div id="error-message">Загрузка... Если страница не открылась, пожалуйста, обновите её.</div>
+
+    <script type="text/babel">
+        // Safe check for dependencies
+        const Motion = window.Motion;
+        if (!Motion) {
+            document.getElementById('error-message').style.display = 'block';
+            document.getElementById('error-message').innerText = "Ошибка: Библиотека анимации не загрузилась.";
+            throw new Error("Framer Motion missing");
+        }
+
+        const { motion, useScroll, useTransform, useInView } = Motion;
+        const { useState, useEffect, useRef } = React;
+
+        // --- ICONS (Safe SVG Components) ---
+        const Icon = ({ name, className }) => {
+            const icons = {
+                'chevron-down': <path d="M6 9l6 6 6-6" />,
+                'heart': <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />,
+                'activity': <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />,
+                'send': <React.Fragment><line x1="22" y1="2" x2="11" y2="13" /><polygon points="22 2 15 22 11 13 2 9 22 2" /></React.Fragment>,
+                'message-circle': <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />,
+                'file-signature': <React.Fragment><path d="M20 19v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M8 13h2" /><path d="M8 17h2" /><path d="M14 2v6h6" /><path d="M16 11.4l1.2-1.2 5 5-1.2 1.2-5-5Z" /><path d="M16 11.4V8" /></React.Fragment>,
+                'edit-3': <React.Fragment><path d="M12 20h9" /><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" /></React.Fragment>,
+                'shield': <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />,
+                'gavel': <React.Fragment><path d="m14 13-7.5 7.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L11 10" /><path d="m16 16 6-6" /><path d="m8 8 6-6" /><path d="m9 7 8 8" /><path d="m21 11-8-8" /></React.Fragment>,
+                'brain-circuit': <path d="M12 4.5a2.5 2.5 0 0 0-4.96-.46 2.5 2.5 0 0 0-1.98 3 2.5 2.5 0 0 0-1.32 3 2.5 2.5 0 0 0 .22 3.22l-1.68 1.69a2 2 0 0 0 1.37 3.42 2 2 0 0 0 2.06-1.24l1.67-1.67a2.5 2.5 0 0 0 3.22.22 2.5 2.5 0 0 0 3-1.32 2.5 2.5 0 0 0 3 1.98 2.5 2.5 0 0 0 .46 4.96" />,
+                'zap': <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />,
+                'smile': <React.Fragment><circle cx="12" cy="12" r="10" /><path d="M8 14s1.5 2 4 2 4-2 4-2" /><line x1="9" y1="9" x2="9.01" y2="9" /><line x1="15" y1="9" x2="15.01" y2="9" /></React.Fragment>,
+                'file-check': <React.Fragment><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" /><polyline points="14 2 14 8 20 8" /><path d="m9 15 2 2 4-4" /></React.Fragment>,
+                'users': <React.Fragment><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></React.Fragment>,
+                'bar-chart-2': <React.Fragment><line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" /></React.Fragment>,
+                'database': <React.Fragment><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" /><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" /></React.Fragment>
+            };
+
+            return (
+                <svg 
+                    xmlns="http://www.w3.org/2000/svg" 
+                    width="24" 
+                    height="24" 
+                    viewBox="0 0 24 24" 
+                    fill="none" 
+                    stroke="currentColor" 
+                    strokeWidth="2" 
+                    strokeLinecap="round" 
+                    strokeLinejoin="round" 
+                    className={className}
+                >
+                    {icons[name] || null}
+                </svg>
+            );
+        };
+
+        // --- SECTION COMPONENTS ---
+
+        // 1. HERO
+        const Hero = () => {
+            return (
+                <section className="min-h-screen flex flex-col justify-center items-center text-center relative px-4 overflow-hidden bg-[#131b2e]">
+                    <div className="absolute inset-0 stars"></div>
+                    <div className="absolute top-[-10%] right-[-5%] w-[500px] h-[500px] bg-[#B38728] opacity-10 blur-[120px] rounded-full"></div>
+                    <div className="absolute bottom-[-10%] left-[-5%] w-[400px] h-[400px] bg-[#AA771C] opacity-10 blur-[100px] rounded-full"></div>
+
+                    <motion.div 
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 1 }}
+                        className="z-10 flex flex-col items-center w-full"
+                    >
+                        <div className="text-xl md:text-2xl text-[#d4c5a3] font-light tracking-[0.2em] mb-2 font-serif">
+                            17.02.2026
+                        </div>
+                        <h3 className="text-sm md:text-base text-[#8c9bb5] uppercase tracking-widest mb-6">
+                            Отчет о проделанной работе
+                        </h3>
+
+                        <h1 className="text-[8rem] md:text-[16rem] leading-[0.85] font-serif font-bold text-gold-metallic tracking-tighter">
+                            55
+                        </h1>
+
+                        <div className="mt-8 mb-6 w-full max-w-md h-[1px] bg-gradient-to-r from-transparent via-[#B38728] to-transparent"></div>
+
+                        <h2 className="text-3xl md:text-5xl font-bold text-[#f1f5f9] mb-3">
+                            ИНКОЦЕНТР
+                        </h2>
+                        <p className="text-lg md:text-xl text-[#94a3b8] font-light italic font-serif">
+                            Заместитель директора
+                        </p>
+                        <p className="text-xl md:text-2xl text-[#e2e8f0] font-semibold mt-2">
+                            Шкирятова Светлана Федоровна
+                        </p>
+                    </motion.div>
+
+                    <motion.div 
+                        animate={{ y: [0, 10, 0] }}
+                        transition={{ repeat: Infinity, duration: 2 }}
+                        className="absolute bottom-10 z-10"
+                    >
+                        <Icon name="chevron-down" className="w-8 h-8 text-[#B38728]" />
+                    </motion.div>
+                </section>
+            );
+        };
+
+        // 2. TENURE
+        const TenureSection = () => {
+            return (
+                <section className="py-24 px-4 bg-[#162036] relative">
+                    <div className="max-w-6xl mx-auto">
+                        <motion.h2 
+                            initial={{ opacity: 0, y: 20 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            className="text-4xl md:text-5xl font-bold mb-4 font-serif text-center text-[#f1f5f9]"
+                        >
+                            Стаж в ИНКОЦентре
+                        </motion.h2>
+                        <motion.p 
+                            initial={{ opacity: 0 }}
+                            whileInView={{ opacity: 1 }}
+                            viewport={{ once: true }}
+                            className="text-2xl text-center text-gold-metallic font-semibold mb-16"
+                        >
+                            14 лет и 4 месяца
+                        </motion.p>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+                            <StatBox value="3 519" label="Рабочих дней" />
+                            <StatBox value="28 152" label="Часа" />
+                            <StatBox value="1 689 120" label="Секунд" />
+                        </div>
+
+                        <motion.div 
+                            initial={{ scale: 0.9, opacity: 0 }}
+                            whileInView={{ scale: 1, opacity: 1 }}
+                            viewport={{ once: true }}
+                            className="bg-[#131b2e] border border-[#B38728]/30 rounded-2xl p-8 text-center relative overflow-hidden"
+                        >
+                            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#BF953F] to-[#AA771C]"></div>
+                            <p className="text-lg md:text-2xl text-[#e2e8f0] font-light leading-relaxed">
+                                <span className="text-gold-metallic font-bold text-3xl align-middle mr-2">+ ∞</span>
+                                бессонных ночей, отпускных дней,<br/> выходных и праздников
+                            </p>
+                        </motion.div>
+                    </div>
+                </section>
+            );
+        };
+
+        const StatBox = ({ value, label }) => (
+            <motion.div 
+                whileHover={{ scale: 1.05 }}
+                className="flex flex-col items-center justify-center p-8 bg-[#131b2e] rounded-xl border border-[#1e293b] hover:border-[#B38728]/50 transition-colors shadow-lg"
+            >
+                <span className="text-4xl md:text-5xl font-bold text-gold-metallic mb-2">{value}</span>
+                <span className="text-sm text-[#94a3b8] uppercase tracking-wider">{label}</span>
+            </motion.div>
+        );
+
+        // 3. PULSE (VERBATIM)
+        const PulseSection = () => {
+            return (
+                <section className="py-24 bg-[#0f1421] relative overflow-hidden">
+                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-5">
+                         <motion.div animate={{ scale: [1, 1.05, 1] }} transition={{ repeat: Infinity, duration: 2 }}>
+                            <Icon name="heart" className="w-[600px] h-[600px] text-pink-700 fill-pink-700" />
+                         </motion.div>
+                    </div>
+
+                    <div className="max-w-6xl mx-auto px-4 relative z-10">
+                        <div className="flex items-center gap-4 mb-12 justify-center md:justify-start">
+                             <div className="p-3 bg-pink-500/10 rounded-full border border-pink-500/30">
+                                <Icon name="activity" className="text-pink-500 w-8 h-8" />
+                             </div>
+                             <h2 className="text-3xl md:text-5xl font-bold text-[#f1f5f9] font-serif">
+                                Клики в системах (Пульс)
+                             </h2>
+                        </div>
+
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                            <div className="space-y-6">
+                                <PulseRow 
+                                    label="Постов" 
+                                    value="1 175" 
+                                    icon={<Icon name="send" className="text-blue-400 w-6 h-6" />}
+                                    color="border-blue-500"
+                                />
+                                <PulseRow 
+                                    label="Комментариев" 
+                                    value="2 463" 
+                                    icon={<Icon name="message-circle" className="text-green-400 w-6 h-6" />}
+                                    color="border-green-500"
+                                />
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-6">
+                                <motion.div whileHover={{y: -5}} className="bg-[#131b2e] p-6 rounded-2xl border border-[#2d3748] text-center shadow-xl">
+                                    <div className="flex justify-center mb-3">
+                                        <Icon name="heart" className="w-10 h-10 text-pink-400" />
+                                    </div>
+                                    <div className="text-3xl font-bold text-white mb-1">26 157</div>
+                                    <div className="text-xs text-pink-200/70">отданных сердечек</div>
+                                </motion.div>
+
+                                <motion.div whileHover={{y: -5}} className="bg-gradient-to-br from-[#be185d] to-[#831843] p-6 rounded-2xl border border-pink-500/30 text-center shadow-[0_0_30px_rgba(190,24,93,0.3)]">
+                                    <motion.div animate={{ scale: [1, 1.2, 1] }} transition={{ repeat: Infinity, duration: 0.8 }} className="flex justify-center mb-3">
+                                        <Icon name="heart" className="w-12 h-12 text-white fill-white" />
+                                    </motion.div>
+                                    <div className="text-3xl font-bold text-white mb-1">60 390</div>
+                                    <div className="text-xs text-white/80">принятых сердечек</div>
+                                </motion.div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const PulseRow = ({ label, value, icon, color }) => (
+            <div className={`flex items-center justify-between p-6 bg-[#131b2e] rounded-xl border-l-4 ${color} shadow-md hover:bg-[#1a233b] transition-colors`}>
+                <div>
+                    <div className="text-[#64748b] text-sm uppercase font-semibold">{label}</div>
+                    <div className="text-3xl font-bold text-white mt-1">{value}</div>
+                </div>
+                {icon}
+            </div>
+        );
+
+        // --- NEW SECTION: DETAILED SYSTEM CLICKS (STACKED BAR) ---
+        const DetailedSystemClicks = () => {
+            // Immediate State Initialization based on User Agent (No effect on server-side, but good for client instant render)
+            const [isSafari, setIsSafari] = useState(() => {
+                if (typeof navigator !== 'undefined') {
+                    const ua = navigator.userAgent.toLowerCase(); 
+                    return ua.indexOf('safari') != -1 && ua.indexOf('chrome') == -1;
+                }
+                return false;
+            });
+
+            // Data derived from provided CSV
+            const data = [
+                { year: 2013, kis: 19388, isu: 0, inkoteka: 0, inkometriya: 0 },
+                { year: 2014, kis: 22237, isu: 0, inkoteka: 0, inkometriya: 0 },
+                { year: 2015, kis: 10479, isu: 3169, inkoteka: 0, inkometriya: 0 },
+                { year: 2016, kis: 3498, isu: 1293, inkoteka: 0, inkometriya: 0 },
+                { year: 2017, kis: 4624, isu: 1960, inkoteka: 0, inkometriya: 0 },
+                { year: 2018, kis: 7265, isu: 1170, inkoteka: 0, inkometriya: 0 },
+                { year: 2019, kis: 4104, isu: 2436, inkoteka: 0, inkometriya: 0 },
+                { year: 2020, kis: 9274, isu: 1425, inkoteka: 2444, inkometriya: 7 }, 
+                { year: 2021, kis: 5300, isu: 290, inkoteka: 7533, inkometriya: 39 },
+                { year: 2022, kis: 401, isu: 214, inkoteka: 6653, inkometriya: 36 },
+                { year: 2023, kis: 245, isu: 365, inkoteka: 4426, inkometriya: 76 },
+                { year: 2024, kis: 164, isu: 7, inkoteka: 1923, inkometriya: 14 },
+                { year: 2025, kis: 48, isu: 0, inkoteka: 172, inkometriya: 0 },
+                { year: 2026, kis: 0, isu: 0, inkoteka: 172, inkometriya: 0 },
+            ];
+
+            const systems = [
+                { key: 'inkometriya', color: 'bg-rose-500', name: 'ИНКОМЕТРИЯ' },
+                { key: 'inkoteka', color: 'bg-purple-500', name: 'ИНКОТЕКА' },
+                { key: 'isu', color: 'bg-emerald-500', name: 'ИСУ' },
+                { key: 'kis', color: 'bg-blue-500', name: 'КИС' },
+            ];
+
+            const maxTotal = 23000; 
+
+            return (
+                <section className="py-20 px-4 bg-[#162036] border-t border-white/5 relative">
+                    <div className="max-w-6xl mx-auto">
+                        <div className="flex items-center justify-center gap-3 mb-10">
+                            <Icon name="database" className="text-gold-metallic w-8 h-8" />
+                            <h2 className="text-3xl md:text-4xl font-serif font-bold text-center text-[#f1f5f9]">
+                                Клики в системах
+                            </h2>
+                        </div>
+                        
+                        <div className="bg-[#131b2e] p-8 rounded-3xl border border-[#B38728]/20 shadow-2xl overflow-hidden">
+                            <div className="flex flex-wrap justify-center gap-6 mb-8">
+                                {systems.map(sys => (
+                                    <div key={sys.key} className="flex items-center gap-2">
+                                        <div className={`w-3 h-3 rounded-full ${sys.color}`}></div>
+                                        <span className="text-sm text-gray-300 font-medium">{sys.name}</span>
+                                    </div>
+                                ))}
+                            </div>
+
+                            <div className="text-center mb-6">
+                                <span className="text-4xl font-bold text-white">122 679</span>
+                                <div className="text-sm text-gray-400 uppercase tracking-widest mt-1">Всего кликов (2013-2026)</div>
+                            </div>
+
+                            {/* Chart */}
+                            <div className="flex justify-between items-end h-[400px] gap-2 md:gap-4 overflow-x-auto pb-4">
+                                {data.map((item) => {
+                                    const total = item.kis + item.isu + item.inkoteka + item.inkometriya;
+                                    return (
+                                        <div key={item.year} className="flex flex-col items-center justify-end h-full flex-1 min-w-[40px] flex-shrink-0 group relative">
+                                            {/* Tooltip */}
+                                            <div className="absolute bottom-full mb-2 opacity-0 group-hover:opacity-100 transition-opacity bg-black/90 p-3 rounded-lg text-xs z-20 pointer-events-none whitespace-nowrap border border-white/10">
+                                                <div className="font-bold mb-1 text-gold-metallic">{item.year}: {total}</div>
+                                                {item.inkometriya > 0 && <div className="text-rose-300">Инкометрия: {item.inkometriya}</div>}
+                                                {item.inkoteka > 0 && <div className="text-purple-300">Инкотека: {item.inkoteka}</div>}
+                                                {item.isu > 0 && <div className="text-emerald-300">ИСУ: {item.isu}</div>}
+                                                {item.kis > 0 && <div className="text-blue-300">КИС: {item.kis}</div>}
+                                            </div>
+
+                                            <div className="w-full bg-[#0f1525] rounded-t-lg overflow-hidden flex flex-col justify-end relative" style={{ height: total > 0 ? `${(total / maxTotal) * 100}%` : '0px' }}>
+                                                {systems.map((sys, idx) => {
+                                                    const barHeight = total > 0 ? `${(item[sys.key] / total) * 100}%` : 0;
+                                                    
+                                                    // CRITICAL FIX: Explicit check. If Safari, return standard DIV with no motion props.
+                                                    // This ensures immediate painting and avoids WebKit layout bugs with animated flex children.
+                                                    if (isSafari) {
+                                                        return (
+                                                            <div 
+                                                                key={sys.key}
+                                                                className={`${sys.color} w-full`}
+                                                                style={{ height: barHeight }}
+                                                            />
+                                                        );
+                                                    } 
+                                                    
+                                                    // For Chrome/Firefox/Edge, use Motion
+                                                    return (
+                                                        <motion.div 
+                                                            key={sys.key}
+                                                            viewport={{ once: true }} 
+                                                            initial={{ height: 0 }} 
+                                                            whileInView={{ height: barHeight }} 
+                                                            transition={{ duration: 1, delay: idx * 0.1 }} 
+                                                            className={`${sys.color} w-full`} 
+                                                        />
+                                                    );
+                                                })}
+                                            </div>
+                                            
+                                            <div className="mt-3 text-xs md:text-sm text-gray-400 font-medium rotate-0">{item.year}</div>
+                                        </div>
+                                    )
+                                })}
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        // --- ACTIVITY CHART SECTION ---
+        const SystemClicksChart = () => {
+            const data = [
+                { label: "Постов", value: 1175, color: "bg-blue-500" },
+                { label: "Комментариев", value: 2463, color: "bg-green-500" },
+                { label: "Отданных сердечек", value: 26157, color: "bg-pink-400" },
+                { label: "Принятых сердечек", value: 60390, color: "bg-pink-600" }
+            ];
+            
+            const maxVal = 65000;
+
+            return (
+                <section className="py-20 px-4 bg-[#162036] border-t border-white/5 relative">
+                    <div className="max-w-5xl mx-auto">
+                        <div className="flex items-center justify-center gap-3 mb-16">
+                            <Icon name="bar-chart-2" className="text-gold-metallic w-8 h-8" />
+                            <h2 className="text-3xl md:text-4xl font-serif font-bold text-center text-[#f1f5f9]">
+                                График активности
+                            </h2>
+                        </div>
+                        
+                        <div className="bg-[#131b2e] p-8 rounded-3xl border border-[#B38728]/20 shadow-2xl">
+                            {data.map((item, index) => (
+                                <div key={index} className="mb-8 last:mb-0">
+                                    <div className="flex justify-between items-end mb-2">
+                                        <span className="text-[#cbd5e1] font-medium text-lg">{item.label}</span>
+                                        <span className="text-2xl font-bold text-white">{item.value.toLocaleString()}</span>
+                                    </div>
+                                    <div className="w-full bg-[#0f1525] h-6 rounded-full overflow-hidden relative border border-white/5">
+                                        <div className="absolute inset-0 grid grid-cols-4 pointer-events-none">
+                                            <div className="border-r border-white/5 h-full"></div>
+                                            <div className="border-r border-white/5 h-full"></div>
+                                            <div className="border-r border-white/5 h-full"></div>
+                                        </div>
+                                        <motion.div 
+                                            initial={{ width: 0 }}
+                                            whileInView={{ width: `${(item.value / maxVal) * 100}%` }}
+                                            viewport={{ once: true }}
+                                            transition={{ duration: 1.5, ease: "easeOut", delay: index * 0.1 }}
+                                            className={`h-full ${item.color} relative shadow-[0_0_15px_rgba(0,0,0,0.5)]`}
+                                        >
+                                            <div className="absolute inset-0 bg-white/20 animate-pulse"></div>
+                                        </motion.div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        // 4. INKO-ZP (TIMELINE & TABLE DATA VISUALIZATION)
+        const InkoSection = () => {
+            return (
+                <section className="py-24 px-4 bg-[#131b2e] relative border-t border-white/5">
+                    <div className="max-w-7xl mx-auto">
+                        <h2 className="text-4xl md:text-6xl font-serif font-bold text-center mb-16">
+                            <span className="text-gold-metallic">ИНКО-ЗП</span><br/>
+                            <span className="text-2xl md:text-3xl text-[#94a3b8] font-sans font-normal mt-2 block">Штатное расписание</span>
+                        </h2>
+
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                            
+                            {/* Left: Timeline & Data */}
+                            <div className="bg-[#1a233b] p-8 rounded-3xl border border-[#B38728]/20 relative overflow-hidden">
+                                <h3 className="text-2xl font-bold text-white mb-8 flex items-center gap-3">
+                                    <Icon name="file-check" className="text-gold-metallic w-8 h-8" />
+                                    Документооборот
+                                </h3>
+                                
+                                <div className="space-y-8">
+                                    <ProgressBar 
+                                        label="Проверено отчетов (с 2015 г)" 
+                                        value="8 512" 
+                                        width="90%" 
+                                        color="bg-[#0ea5e9]" 
+                                    />
+                                    <ProgressBar 
+                                        label="Согласовано отпусков (с 2017 г)" 
+                                        value="2 467" 
+                                        width="40%" 
+                                        color="bg-[#10b981]" 
+                                    />
+                                    <ProgressBar 
+                                        label="Согласовано неявок (с 2021 г)" 
+                                        value="717" 
+                                        width="15%" 
+                                        color="bg-[#f59e0b]" 
+                                    />
+                                </div>
+
+                                <div className="mt-12 pt-8 border-t border-white/10">
+                                    <div className="flex justify-between items-center mb-4">
+                                        <div className="text-sm text-gray-400">Начало ведения ШР</div>
+                                        <div className="text-xl font-bold text-white">2011</div>
+                                    </div>
+                                    <div className="h-2 w-full bg-slate-700 rounded-full overflow-hidden flex">
+                                        <div className="h-full bg-gold-gradient w-full"></div>
+                                    </div>
+                                    <div className="flex justify-between items-center mt-4">
+                                        <div className="text-sm text-gray-400">Активная работа</div>
+                                        <div className="text-xl font-bold text-gold-metallic">и уже 2 в 2026!</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Right: Orders Cards */}
+                            <div className="flex flex-col gap-6 justify-center">
+                                {/* Box 1 */}
+                                <div className="bg-[#1a233b] p-10 rounded-3xl border border-[#B38728]/20 relative overflow-hidden group hover:border-[#B38728]/50 transition-colors flex-1 flex flex-col justify-center">
+                                    <div className="absolute top-0 right-0 p-6 opacity-10">
+                                        <Icon name="file-signature" className="w-32 h-32 text-white" />
+                                    </div>
+                                    <h3 className="text-6xl font-bold text-gold-metallic mb-2">50</h3>
+                                    <p className="text-xl text-[#e2e8f0] font-medium mb-6">приказов об утверждении</p>
+                                    <div className="text-base text-[#94a3b8] bg-[#0f1525] p-4 rounded-xl inline-block border border-white/5">
+                                        6 в 2024, 3 в 2025
+                                    </div>
+                                </div>
+
+                                {/* Box 2 */}
+                                <div className="bg-[#1a233b] p-10 rounded-3xl border border-[#B38728]/20 relative overflow-hidden group hover:border-[#B38728]/50 transition-colors flex-1 flex flex-col justify-center">
+                                    <div className="absolute top-0 right-0 p-6 opacity-10">
+                                        <Icon name="edit-3" className="w-32 h-32 text-white" />
+                                    </div>
+                                    <h3 className="text-6xl font-bold text-gold-metallic mb-2">17</h3>
+                                    <p className="text-xl text-[#e2e8f0] font-medium mb-6">приказов о внесении изменений</p>
+                                    <div className="text-base text-[#94a3b8] bg-[#0f1525] p-4 rounded-xl inline-block border border-white/5">
+                                        2 в 2024, 3 в 2025
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Footer Quote */}
+                        <motion.div 
+                            initial={{ opacity: 0, y: 20 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            className="mt-20 p-8 text-center border-t border-b border-[#B38728]/20 bg-gradient-to-r from-transparent via-[#1a233b] to-transparent"
+                        >
+                            <p className="text-lg md:text-xl text-[#cbd5e1] italic font-serif leading-loose">
+                                "километры таблиц, десятки тысяч звонков, писем и сообщений,<br/>
+                                сотни совещаний, миллионы нервных клеток — всего уже не сосчитать."
+                            </p>
+                        </motion.div>
+                    </div>
+                </section>
+            );
+        };
+
+        const ProgressBar = ({ label, value, width, color }) => (
+            <div className="mb-6">
+                <div className="flex justify-between mb-2 text-base">
+                    <span className="text-[#cbd5e1]">{label}</span>
+                    <span className="font-bold text-white">{value}</span>
+                </div>
+                <div className="h-4 bg-[#0f1525] rounded-full overflow-hidden border border-white/5">
+                    <motion.div 
+                        initial={{ width: 0 }}
+                        whileInView={{ width: width }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 1.5 }}
+                        className={`h-full ${color} relative`}
+                    >
+                         <div className="absolute inset-0 w-full h-full bg-white/20" style={{ animation: 'shimmer 2s infinite linear' }}></div>
+                    </motion.div>
+                </div>
+            </div>
+        );
+
+        // 5. GREETING SECTION (RESTORED BLOCKS WITH COLORS)
+        const GreetingSection = () => {
+            return (
+                <section className="py-24 px-4 bg-[#162036] text-center relative overflow-hidden">
+                    {/* Golden Glow BG */}
+                    <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-[#B38728] opacity-5 blur-[100px] pointer-events-none"></div>
+
+                    <div className="max-w-6xl mx-auto relative z-10">
+                        <h2 className="text-3xl md:text-4xl font-serif italic mb-12 text-[#e2e8f0]">
+                            Уважаемая, неповторимая и дорогая<br/>
+                            <span className="text-gold-metallic font-bold not-italic text-4xl md:text-5xl mt-2 block">
+                                Светлана Федоровна!
+                            </span>
+                        </h2>
+
+                        <p className="text-lg text-[#94a3b8] mb-12">
+                            Рады поздравить Вас с эффектной датой. ИНКОЦентру невероятно повезло, ведь:
+                        </p>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
+                            <AttributeCard 
+                                title="Сильный руководитель" 
+                                desc="Это крепкая команда" 
+                                delay={0.1}
+                                icon={<Icon name="shield" className="w-8 h-8 text-blue-400" />}
+                                borderColor="border-blue-400/20"
+                                hoverColor="hover:border-blue-400"
+                            />
+                            <AttributeCard 
+                                title="Требовательный начальник" 
+                                desc="Это порядок и дисциплина" 
+                                delay={0.2}
+                                icon={<Icon name="gavel" className="w-8 h-8 text-orange-400" />}
+                                borderColor="border-orange-400/20"
+                                hoverColor="hover:border-orange-400"
+                            />
+                            <AttributeCard 
+                                title="Мудрый советчик" 
+                                desc="Это глубокий анализ и разумные решения" 
+                                delay={0.3}
+                                icon={<Icon name="brain-circuit" className="w-8 h-8 text-purple-400" />}
+                                borderColor="border-purple-400/20"
+                                hoverColor="hover:border-purple-400"
+                            />
+                            <AttributeCard 
+                                title="Энергичный лидер" 
+                                desc="Это азарт и мотивация на свершения" 
+                                delay={0.4}
+                                icon={<Icon name="zap" className="w-8 h-8 text-yellow-400" />}
+                                borderColor="border-yellow-400/20"
+                                hoverColor="hover:border-yellow-400"
+                            />
+                            <AttributeCard 
+                                title="Красивая, веселая, яркая женщина" 
+                                desc="Это приятная атмосфера и позитив" 
+                                delay={0.5}
+                                icon={<Icon name="smile" className="w-8 h-8 text-pink-400" />}
+                                borderColor="border-pink-400/20"
+                                hoverColor="hover:border-pink-400"
+                            />
+                             <motion.div 
+                                initial={{ scale: 0 }}
+                                whileInView={{ scale: 1 }}
+                                transition={{ delay: 0.6, type: "spring" }}
+                                className="bg-gold-metallic p-6 rounded-xl flex items-center justify-center shadow-[0_0_30px_rgba(179,135,40,0.4)] border border-white/20"
+                            >
+                                 <h4 className="text-2xl font-bold text-[#131b2e] font-serif tracking-wide uppercase">С Днем Рождения!</h4>
+                            </motion.div>
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const AttributeCard = ({ title, desc, icon, delay, borderColor, hoverColor }) => {
+            return (
+                <motion.div 
+                    initial={{ opacity: 0, y: 50 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    transition={{ delay: delay, duration: 0.5 }}
+                    viewport={{ once: true }}
+                    className={`bg-[#131b2e] p-6 rounded-xl border ${borderColor} ${hoverColor} hover:bg-[#1a233b] transition-all group flex flex-col items-center justify-center text-center shadow-lg`}
+                >
+                    <div className="mb-4 transform group-hover:scale-110 transition-transform duration-300 bg-[#0f1525] p-4 rounded-full border border-white/5">
+                        {icon}
+                    </div>
+                    <h4 className="text-lg font-bold text-[#e2e8f0] mb-2">{title}</h4>
+                    <p className="text-sm text-[#94a3b8] group-hover:text-white transition-colors italic">"{desc}"</p>
+                </motion.div>
+            );
+        };
+
+        // --- APP ROOT ---
+        const App = () => {
+            return (
+                <main className="w-full overflow-hidden">
+                    <Hero />
+                    <TenureSection />
+                    <PulseSection />
+                    <DetailedSystemClicks />
+                    <SystemClicksChart />
+                    <InkoSection />
+                    <GreetingSection />
+                    <footer className="py-8 text-center text-[#475569] text-xs bg-[#0f1421]">
+                        17.02.2026 • NotebookLM
+                    </footer>
+                </main>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
